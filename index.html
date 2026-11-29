@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Allelefate: the same allele in three populations of different size</title>
+    <meta
+      name="description"
+      content="Three populations start with the same allele at the same frequency and follow the same rules. They differ only in size. An interactive simulation of genetic drift, with selection, mutation, migration and bottlenecks."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="The same allele in three populations of different size" />
+    <meta
+      property="og:description"
+      content="Chance alone removes the allele from one population and fixes it in another. How often does not depend on population size; how long it takes does. An interactive simulation of genetic drift."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/allelefate/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme is set before first paint, so a dark-mode visitor never gets a flash of light.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>What does chance do to an allele?</h1>
+        <p class="deck">
+          Three populations start with the same allele at the same frequency and follow the same
+          rules. They differ only in size, and that is enough to send them to different ends.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+          <div class="stepper" role="group" aria-label="Generations per second">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="rate" aria-live="off">20/s</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+          <button id="finish" type="button" aria-keyshortcuts="S">Skip to the end</button>
+          <button id="bottleneck-now" type="button" aria-keyshortcuts="B">Bottleneck now</button>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <p class="clock" id="clock"></p>
+
+        <div id="lanes"></div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="default">The default three</button>
+          <button type="button" data-preset="new">A new neutral mutation</button>
+          <button type="button" data-preset="beneficial">A new beneficial mutation</button>
+          <button type="button" data-preset="harmful">A slightly harmful allele</button>
+          <button type="button" data-preset="bottleneck">A bottleneck at generation 60</button>
+          <button type="button" data-preset="mutation">Mutation in both directions</button>
+          <button type="button" data-preset="migration">Migrants from a source</button>
+          <button type="button" data-preset="moran">The Moran model</button>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" fill="var(--allele-a)" />
+              </svg>
+              <span><i>AA</i>, two copies of the tracked allele</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 2a6 6 0 0 0 0 12z" fill="var(--allele-a)" />
+                <path d="M8 2a6 6 0 0 1 0 12z" fill="var(--allele-b)" />
+              </svg>
+              <span><i>Aa</i>, heterozygote</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" fill="var(--allele-b)" />
+              </svg>
+              <span><i>aa</i>, no copy</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 28 16" aria-hidden="true">
+                <path d="M2 8h24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" />
+              </svg>
+              Expected heterozygosity under drift alone
+            </li>
+          </ul>
+          <p>
+            Each lane is one population. The grid on the left is the current generation, one mark
+            per diploid individual, coloured by genotype; small marks for heterozygotes take a
+            colour of their own. When a population does not fit, a random sample is drawn and the
+            lane says so. The upper chart is the frequency of allele <i>A</i> over the generations:
+            the coloured area below the line is the share of <i>A</i>, the area above it the share
+            of <i>a</i>. The lower chart is the heterozygosity 2<i>pq</i> of this one run against
+            its expectation. All three lanes share one clock.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel replicates" id="replicates" aria-labelledby="replicates-title">
+        <div class="panel-head">
+          <h2 id="replicates-title">One run is an anecdote</h2>
+          <p>
+            Drift is a statement about what happens on average, so each population is run again from
+            the same start, <span id="rep-count-text"></span> times, with everything else as set
+            above. Every faint line is one run, coloured by where it stands at the end of the
+            window. Runs that are still segregating there are continued out of view until the allele
+            is lost or fixed, so the probabilities and waiting times below are not cut short.
+          </p>
+        </div>
+        <div class="panel-controls">
+          <button class="primary" id="rep-run" type="button" aria-keyshortcuts="M">
+            Run again
+          </button>
+          <label class="inline-field">
+            Runs per population
+            <select id="rep-count">
+              <option value="100">100</option>
+              <option value="300">300</option>
+              <option value="1000">1000</option>
+              <option value="3000">3000</option>
+            </select>
+          </label>
+          <p id="rep-status" role="status"></p>
+        </div>
+        <div class="rep-grid" id="rep-grid"></div>
+        <p class="panel-summary" id="rep-summary"></p>
+      </section>
+
+      <section class="panel map" id="map" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">Drift or selection?</h2>
+          <p>
+            Whether selection can do anything for a new mutation depends on the product of
+            population size and selection coefficient. The map shows the fixation probability of a
+            single new copy for every combination of <var>N</var> and <var>s</var>, divided by the
+            1/(2<var>N</var>) a neutral copy would have, from Kimura’s diffusion formula with the
+            dominance set above. Inside the wedge between the two lines, where
+            2<var>N</var>|<var>s</var>| &lt; 1, the allele behaves almost as if it were neutral. The
+            numbered marks are the three lanes.
+          </p>
+        </div>
+        <div class="map-wrap">
+          <canvas
+            id="map-canvas"
+            role="img"
+            aria-label="Map of fixation probability relative to neutral, population size against selection coefficient"
+          ></canvas>
+        </div>
+        <div class="map-key" aria-label="Colour scale">
+          <span>10⁻⁴ × neutral or less</span>
+          <span class="map-ramp" aria-hidden="true"></span>
+          <span>10⁴ × neutral or more</span>
+        </div>
+        <p class="map-readout" id="map-readout" aria-live="off"></p>
+        <p class="panel-summary" id="map-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>One locus, two alleles</h3>
+            <p>
+              Each population has <var>N</var> diploid individuals and therefore 2<var>N</var>
+              copies of the gene. The tracked allele is <i>A</i>, the other one <i>a</i>, and
+              <var>p</var> is the frequency of <i>A</i> among the 2<var>N</var> copies, with
+              <var>q</var> = 1 − <var>p</var>. An allele is <em>lost</em> at <var>p</var> = 0,
+              <em>fixed</em> at <var>p</var> = 1 and <em>segregating</em> in between.
+            </p>
+            <h3>One generation, in order</h3>
+            <p>
+              Generations are discrete and do not overlap. The frequency is counted in newly formed
+              zygotes. Then, within a generation:
+            </p>
+            <p>
+              <strong>1. Selection</strong> on viability. The genotypes <i>aa</i>, <i>Aa</i> and
+              <i>AA</i> survive in the proportions 1 : 1 + <var>h</var><var>s</var> : 1 +
+              <var>s</var>, so among the survivors
+            </p>
+            <p class="equation">
+              <var>p</var>′ = <var>p</var> [<var>p</var>(1 + <var>s</var>) + <var>q</var>(1 +
+              <var>h</var><var>s</var>)] / <var>w̄</var>, &nbsp; <var>w̄</var> = <var>p</var>²(1 +
+              <var>s</var>) + 2<var>p</var><var>q</var>(1 + <var>h</var><var>s</var>) +
+              <var>q</var>²
+            </p>
+            <p>
+              <strong>2. Mutation</strong> in the gametes, <i>A</i> → <i>a</i> at rate
+              <var>u</var> and <i>a</i> → <i>A</i> at rate <var>v</var> per copy:
+            </p>
+            <p class="equation">
+              <var>p</var>″ = <var>p</var>′(1 − <var>u</var>) + (1 − <var>p</var>′)<var>v</var>
+            </p>
+            <p>
+              <strong>3. Migration.</strong> A share <var>m</var> of the gamete pool comes from a
+              large source population in which <i>A</i> has frequency <var>p</var><sub>m</sub>:
+            </p>
+            <p class="equation">
+              <var>p</var>‴ = (1 − <var>m</var>)<var>p</var>″ + <var>m</var><var>p</var><sub>m</sub>
+            </p>
+            <p>
+              <strong>4. Drift.</strong> The next generation is 2<var>N</var> gametes drawn at
+              random, with replacement, from that pool. This is the Wright–Fisher model, and the
+              only step with any chance in it:
+            </p>
+            <p class="equation">
+              <var>X</var><sub>t+1</sub> ~ Binomial(2<var>N</var>, <var>p</var>‴), &nbsp;
+              <var>p</var><sub>t+1</sub> = <var>X</var><sub>t+1</sub> / 2<var>N</var>
+            </p>
+            <p>
+              The binomial draw is exact for every <var>N</var> and <var>p</var>: by inversion when
+              2<var>N</var><var>p</var> is small and by a rejection method otherwise. A normal
+              approximation would be simpler and wrong exactly where it matters, next to 0 and 1.
+              Each lane and each replicate has a random number stream of its own, derived from the
+              seed.
+            </p>
+            <h3>What theory says about a neutral allele</h3>
+            <p>
+              With <var>s</var> = <var>u</var> = <var>v</var> = <var>m</var> = 0 the expected
+              frequency never changes, and the allele is eventually fixed with probability equal to
+              its current frequency, whatever the size of the population:
+            </p>
+            <p class="equation">
+              <var>u</var>(<var>p</var>) = <var>p</var>, &nbsp; so a single new copy is fixed with
+              probability 1/(2<var>N</var>)
+            </p>
+            <p>
+              The expected heterozygosity <var>H</var> = 2<var>p</var><var>q</var> shrinks by a
+              constant factor per generation,
+            </p>
+            <p class="equation">
+              E[<var>H</var><sub>t</sub>] = <var>H</var><sub>0</sub> (1 − 1/(2<var>N</var>))<sup
+                >t</sup
+              >
+            </p>
+            <p>
+              and the diffusion approximation gives the mean number of generations until the allele
+              is lost or fixed, and the mean for the runs that end in fixation:
+            </p>
+            <p class="equation">
+              <var>t̄</var>(<var>p</var>) = −4<var>N</var> [<var>p</var> ln <var>p</var> +
+              <var>q</var> ln <var>q</var>], &nbsp; <var>t̄</var><sub>fix</sub>(<var>p</var>) =
+              −4<var>N</var> <var>q</var> ln <var>q</var> / <var>p</var>
+            </p>
+            <p>
+              For a single new copy the second expression is very nearly 4<var>N</var> generations.
+              Size does not change the odds. It changes the wait.
+            </p>
+          </div>
+          <div>
+            <h3>What theory says under selection</h3>
+            <p>
+              Kimura’s diffusion result for the probability of fixation, written for the fitnesses
+              used here, is
+            </p>
+            <p class="equation">
+              <var>u</var>(<var>p</var>) = ∫<sub>0</sub><sup>p</sup> <var>G</var> d<var>x</var> /
+              ∫<sub>0</sub><sup>1</sup> <var>G</var> d<var>x</var>, &nbsp;
+              <var>G</var>(<var>x</var>) = exp(−2<var>N</var><sub>e</sub><var>s</var> [2<var>h</var
+              ><var>x</var> + (1 − 2<var>h</var>)<var>x</var>²])
+            </p>
+            <p>
+              Without dominance (<var>h</var> = ½, genic selection) each copy of <i>A</i> adds
+              <var>s</var>/2 and the integral closes. For a single new copy in a population with
+              <var>N</var><sub>e</sub> = <var>N</var>:
+            </p>
+            <p class="equation">
+              <var>u</var> = (1 − e<sup>−s</sup>) / (1 − e<sup>−2Ns</sup>) ≈ <var>s</var>
+            </p>
+            <p>
+              This is the formula usually printed as (1 − e<sup>−2s</sup>) / (1 − e<sup>−4Ns</sup>)
+              ≈ 2<var>s</var>. There, <var>s</var> is the advantage of the heterozygote; here the
+              heterozygote’s advantage is <var>h</var><var>s</var> = <var>s</var>/2, so the two
+              agree, and “twice the heterozygote’s advantage” is the form to remember. Either way a
+              new mutation with a 2% advantage in heterozygotes is lost about 96 times in 100. The
+              line on the map is 2<var>N</var><var>s</var> = 1, the point where the exponent of the
+              formula for <var>h</var> = ½ reaches one.
+            </p>
+            <h3>The Moran model</h3>
+            <p>
+              The alternative model has overlapping generations. One of the 2<var>N</var> copies,
+              chosen at random, dies and is replaced by a newborn that carries <i>A</i> with the
+              probability <var>p</var>‴ from above. A generation is counted as 2<var>N</var> such
+              events, so every copy is replaced once on average. The number of offspring per copy
+              then has variance 2 instead of the Wright–Fisher value of 1, and drift runs twice as
+              fast on the generation scale: heterozygosity is multiplied by 1 − 2/(2<var>N</var>)²
+              per event, about 1 − 1/<var>N</var> per generation, waiting times are halved, and the
+              theory lines use <var>N</var><sub>e</sub> = <var>N</var>/2. A new beneficial mutation
+              is fixed about half as often. A neutral one is still fixed with probability
+              <var>p</var>.
+            </p>
+            <h3>Bottlenecks</h3>
+            <p>
+              A bottleneck or founder event cuts every lane to the chosen number of individuals for
+              the chosen number of generations and then lets it return to full size in one step.
+              Lanes that are already smaller are unaffected. Each small generation removes a share
+              1/(2<var>N</var><sub>b</sub>) of the expected heterozygosity, and nothing in this
+              model puts it back: after the recovery the dashed line continues from the lower value.
+              In the Moran model the population is refounded by one round of binomial sampling
+              whenever its size changes.
+            </p>
+            <h3>What this leaves out</h3>
+            <ul>
+              <li>One locus with two alleles: no linkage, no hitchhiking, no epistasis.</li>
+              <li>
+                Discrete, non-overlapping generations (overlapping ones only in the Moran model).
+              </li>
+              <li>Constant population size apart from the bottleneck, with an instant recovery.</li>
+              <li>
+                Random mating by random union of gametes: no separate sexes, no inbreeding, no
+                population structure beyond one-way migration from a fixed source.
+              </li>
+              <li>
+                <var>N</var><sub>e</sub> = <var>N</var>. Real populations nearly always have an
+                effective size well below the census size.
+              </li>
+              <li>
+                Selection acts on viability with constant fitnesses, 0 ≤ <var>h</var> ≤ 1, so no
+                overdominance and no frequency dependence.
+              </li>
+              <li>
+                The theory lines are diffusion approximations, good for large <var>N</var> and small
+                <var>s</var>. The simulation makes neither assumption, and the difference shows at
+                <var>N</var> = 10.
+              </li>
+            </ul>
+            <h3>Where this comes from</h3>
+            <p>
+              R. A. Fisher, <cite>The Genetical Theory of Natural Selection</cite> (Oxford:
+              Clarendon Press, 1930). S. Wright, “Evolution in Mendelian populations”,
+              <cite>Genetics</cite> 16 (1931), 97–159. M. Kimura, “On the probability of fixation of
+              mutant genes in a population”, <cite>Genetics</cite> 47 (1962), 713–719. M. Kimura and
+              T. Ohta, “The average number of generations until fixation of a mutant gene in a
+              finite population”, <cite>Genetics</cite> 61 (1969), 763–771. P. A. P. Moran, “Random
+              processes in genetics”,
+              <cite>Mathematical Proceedings of the Cambridge Philosophical Society</cite> (1958).
+              For a textbook treatment: J. H. Gillespie,
+              <cite>Population Genetics: A Concise Guide</cite>, 2nd edition (Johns Hopkins
+              University Press, 2004), and D. L. Hartl and A. G. Clark,
+              <cite>Principles of Population Genetics</cite>, 4th edition (Sinauer).
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of single questions.
+        <a href="https://github.com/MehmetBurakTaskaya/allelefate">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Fewer or more generations per second</dd>
+        </div>
+        <div>
+          <dt><kbd>.</kbd></dt>
+          <dd>Pause and advance one generation</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart from generation 0</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to the last generation</dd>
+        </div>
+        <div>
+          <dt><kbd>B</kbd></dt>
+          <dd>Bottleneck from the next generation</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>M</kbd></dt>
+          <dd>Run the replicates again</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
