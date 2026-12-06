@@ -260,7 +260,9 @@ If you use this repository — its code, its figures, its numbers or its finding
 **To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
 
 ```
-Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026. https://mehmetburaktaskaya.github.io/allelefate/
+Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026.
+https://mehmetburaktaskaya.github.io/allelefate/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex

@@ -260,7 +260,9 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 **Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
 
 ```
-Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026. https://mehmetburaktaskaya.github.io/allelefate/
+Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026.
+https://mehmetburaktaskaya.github.io/allelefate/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
