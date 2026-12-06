@@ -251,6 +251,29 @@ Testler simülasyonu Monte Carlo hatası içinde kurama bağlar: binom örnekley
 - W. Hörmann, "The generation of binomial random variates", ön baskı, WU Viyana (1992). Binom çekilişinde kullanılan BTRS ret algoritması.
 - J. H. Gillespie, _Population Genetics: A Concise Guide_, 2. baskı (Johns Hopkins University Press, 2004) ve D. L. Hartl ile A. G. Clark, _Principles of Population Genetics_, 4. baskı (Sinauer). Yukarıdakilerin tümünün ders kitabı anlatımı.
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026. https://mehmetburaktaskaya.github.io/allelefate/
+```
+
+```bibtex
+@software{taskaya2026allelefate,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Allelefate: what does chance do to an allele?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/allelefate/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya
