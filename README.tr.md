@@ -262,7 +262,6 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 ```
 Mehmet Burak Taşkaya. Allelefate: what does chance do to an allele? 2026.
 https://mehmetburaktaskaya.github.io/allelefate/
-ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
